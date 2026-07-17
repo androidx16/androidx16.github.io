@@ -1,0 +1,42 @@
+{
+	# Keep the admin API loopback-only so the packaged systemd reload action works.
+	admin {$CADDY_ADMIN:127.0.0.1:2019}
+	persist_config off
+}
+
+{$SITE_ADDRESS:http://127.0.0.1:8080} {
+	encode zstd gzip
+
+	log {
+		format json
+	}
+
+	header {
+		-Server
+		Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; upgrade-insecure-requests"
+		Permissions-Policy "camera=(), geolocation=(), microphone=(), payment=(), usb=()"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Robots-Tag "{$ROBOTS_HEADER:noindex, nofollow}"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+	}
+
+	@revalidate path / /index.html /*.js /*.jpg /assets/* /vendor/* /robots.txt /sitemap.xml /version.json
+	header @revalidate Cache-Control "public, max-age=0, must-revalidate"
+
+	@glb path /vendor/*.glb
+	header @glb Content-Type "model/gltf-binary"
+
+	@https protocol https
+	header @https Strict-Transport-Security "max-age=31536000"
+
+	handle /healthz {
+		header Cache-Control "no-store"
+		respond "ok" 200
+	}
+
+	handle {
+		root * {$SITE_ROOT:/srv/xvirobotics/current}
+		file_server
+	}
+}

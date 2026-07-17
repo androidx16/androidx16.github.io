@@ -1,0 +1,35 @@
+name: Validate static site
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate and build
+        run: |
+          scripts/validate-site.sh
+          scripts/build-site.sh
+      - name: Smoke-test built artifact
+        run: |
+          python3 -m http.server 8080 --bind 127.0.0.1 --directory dist >/tmp/xvi-http.log 2>&1 &
+          server_pid=$!
+          trap 'kill "${server_pid}"' EXIT
+          for attempt in $(seq 1 20); do
+            if curl --fail --silent http://127.0.0.1:8080/ >/dev/null; then
+              break
+            fi
+            sleep 0.25
+          done
+          BASE_URL=http://127.0.0.1:8080 scripts/smoke-site.sh
