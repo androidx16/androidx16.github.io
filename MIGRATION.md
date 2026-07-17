@@ -17,14 +17,15 @@ Local audit, build, CI validation, deployment templates, and smoke checks may
 proceed. Production remains NO-GO until all of the following are explicitly
 approved and evidenced:
 
-1. `ops-engineer` completes infra task `#20` under the 2026-07-17 bounded user
-   authorization: one on-demand `cn-beijing` candidate ECS plus the minimum
-   VPC/subnet/security-group/EIP resources, with a CNY 300 monthly-equivalent
-   stop ceiling. The two pre-existing Beijing ECS instances have other named
-   purposes and remain unavailable for reuse without a separate approval.
-2. Ops records the exact quote, resource IDs, billing mode, bandwidth, owner,
-   and expected recurring cost. Snapshots, a CLB, or any spend outside task
-   `#20` require separate approval.
+1. `ops-engineer` completes candidate deployment and acceptance under infra task
+   `#20`. That task has already created one on-demand `cn-beijing` candidate
+   ECS plus its minimum VPC/subnet/security-group/EIP path under the CNY 300
+   monthly-equivalent stop ceiling. The two pre-existing Beijing ECS instances
+   have other named purposes and remain unavailable for reuse without a
+   separate approval.
+2. The exact quote, resource IDs, billing mode, bandwidth, owner, and expected
+   recurring cost are frozen in the inventory below. Snapshots, a CLB, or any
+   spend outside task `#20` require separate approval.
 3. The company supplies and verifies the applicable ICP filing/license for
    serving `xvirobotics.com` from mainland China. No filing evidence is present
    in the source repository or current page.
@@ -191,39 +192,42 @@ not part of the initial request: it adds managed health checks and an easier
 multi-instance path but also recurring cost and more configuration. Static
 source remains in GitHub; the ECS stores only built artifacts and logs.
 
-## Approved candidate resource envelope
+## Approved and selected candidate resources
 
-Infra task `#20` authorizes the bounded candidate purchase described below.
-It does not authorize production DNS changes, GitHub Pages shutdown, ICP
-assumptions, a CLB, or any resource whose monthly-equivalent quote would exceed
-CNY 300. If ops cannot safely reuse the existing VPC/subnet, the same task
-allows a minimal dedicated VPC and subnet. No pre-existing ECS or EIP is
-considered available.
+Infra task `#20` authorized and provisioned the bounded candidate described
+below. It does not authorize production DNS changes, GitHub Pages shutdown,
+ICP assumptions, a CLB, or any resource whose monthly-equivalent quote would
+exceed CNY 300. Ops reused the reviewed VPC and zone-a subnet, but did not reuse
+either pre-existing ECS, the TRNA EIP, or workload security groups.
 
-Authorized initial resources:
+Selected resources and limits:
 
-1. One dedicated `cn-beijing` ECS, preferably zone b or c after capacity check:
-   2 vCPU, 2-4 GiB RAM, Ubuntu 22.04/24.04 LTS, 40 GiB ESSD-class system disk.
-   This is intentionally modest for a stateless Caddy-served site.
-2. One dedicated security group:
-   public TCP 80/443; no public UDP; SSH 22 only from an ops-approved
-   Feilian/VPN source range or via a managed access channel. Never use
-   `0.0.0.0/0` for SSH.
-3. One dedicated EIP. For low traffic, traffic-based billing with an initial
-   10 Mbps peak cap is preferable; ops/finance must select the actual billing
-   product from the current quote.
-4. Monitoring for HTTPS availability, certificate expiry, Caddy/systemd state,
-   CPU, memory, disk, and bandwidth. Keep at least one system-disk snapshot
-   during initial cutover if the cost is approved.
-5. Existing DNS zone `215293`; no new zone is required. A staging record and
+1. ECS `i-yeqsu6835scva4gwonv3`: zone a, `ecs.e-c1m1.large` (2 vCPU,
+   2 GiB RAM), Ubuntu 22.04 image `image-yc0efhx6jv4qwlql1jmt`, PostPaid,
+   deletion protection enabled.
+2. System volume `vol-3x82trwrjr5j5qjgy6hq`: 40 GiB, attached to the
+   candidate ECS.
+3. Reused VPC `vpc-1c18affsbkge85e8j70mfdxa1` and zone-a subnet
+   `subnet-w0bm9b809w5c865ykahh9ah8`.
+4. Dedicated security group `sg-iix5vsxjerr474o8ctrnpj4e`: public TCP 80/443;
+   SSH 22 restricted to `101.47.14.142/32`; no `0.0.0.0/0` SSH rule.
+5. Dedicated EIP `eip-1eo2riovs6igw3pht2nc11spe` (`115.190.204.37`):
+   attached, normal, 1 Mbps, traffic billing. It is not a production DNS target
+   without the separate lead cutover approval.
+6. Monitoring for HTTPS availability, certificate expiry, Caddy/systemd state,
+   CPU, memory, disk, and bandwidth. Any snapshot remains a separately approved
+   cost item.
+7. Existing DNS zone `215293`; no new zone is required. A staging record and
    later changes to the five website routing records require separate approval.
 
 Cost-sensitive items are the ECS charging mode, disk type/size, EIP billing
 mode and peak, outbound traffic, snapshots, log retention, monitoring, and an
 optional CLB. DNS already exists, Caddy is open source, and Let's Encrypt
 certificates are free, but certificate automation still requires controlled
-DNS/API or HTTP challenge access. Record the provider quote at approval time;
-this document deliberately does not freeze an unverified price.
+DNS/API or HTTP challenge access. The 2026-07-17 verified quote is CNY
+0.0875/hour for ECS, CNY 0.084/hour for the volume, CNY 0.02/hour for the EIP,
+and CNY 0.80/GB traffic: CNY 139.80/month fixed equivalent plus traffic, below
+the CNY 300 ceiling through roughly 200 GB/month.
 
 ## Reproducible build and release contract
 
@@ -358,9 +362,9 @@ cloud mutation.
 
 ### Phase 1: candidate infrastructure
 
-Under the bounded authorization in infra task `#20`, `ops-engineer` provisions
-or approves the dedicated network path, ECS, SG, and EIP. Deploy by direct
-IP/hosts entry for restricted
+Under the bounded authorization in infra task `#20`, `ops-engineer` has
+provisioned and verified the dedicated ECS, SG, and EIP on the reviewed reused
+VPC/subnet path. Deploy by direct IP/hosts entry for restricted
 HTTP checks, then add a staging DNS/TLS name only after its explicit approval.
 GitHub Pages remains production.
 
