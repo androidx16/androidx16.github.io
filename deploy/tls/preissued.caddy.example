@@ -1,0 +1,24 @@
+# Imported at top level by SITE_CONFIG_GLOB.
+# The Caddy service user must be able to read the private key.
+{$HEALTH_SITE_ADDRESS:http://115.190.204.37} {
+	header {
+		-Server
+		Cache-Control "no-store"
+		Referrer-Policy "no-referrer"
+		X-Robots-Tag "noindex, nofollow"
+		X-Content-Type-Options "nosniff"
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	handle {
+		respond "not found" 404
+	}
+}
+
+{$TLS_SITE_ADDRESS:xvirobotics.com, www.xvirobotics.com} {
+	import xvirobotics_site
+	tls {$TLS_CERT_FILE:/etc/xvirobotics/tls/fullchain.pem} {$TLS_KEY_FILE:/etc/xvirobotics/tls/privkey.pem}
+}

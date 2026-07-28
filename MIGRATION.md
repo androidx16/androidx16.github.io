@@ -1,8 +1,9 @@
 # GitHub Pages to Volcengine Beijing ECS migration
 
-Status: **repository CODE GO; candidate deployment in progress; production cutover NO-GO**
+Status: **candidate HTTP/network GO; ICP verified; reviewed footer release and production TLS/DNS cutover pending**
 Owner: `website-owner`
 Baseline date: 2026-07-17 (Asia/Shanghai)
+Current gate date: 2026-07-28 (Asia/Shanghai)
 Source repository: `https://github.com/xvirobotics/xvirobotics.github.io`
 Baseline commit: `880719298c4a6f7f198aa02911135b32c8ab4abf`
 
@@ -17,22 +18,27 @@ Local audit, build, CI validation, deployment templates, and smoke checks may
 proceed. Production remains NO-GO until all of the following are explicitly
 approved and evidenced:
 
-1. `ops-engineer` completes candidate deployment and acceptance under infra task
-   `#20`. That task has already created one on-demand `cn-beijing` candidate
-   ECS plus its minimum VPC/subnet/security-group/EIP path under the CNY 300
-   monthly-equivalent stop ceiling. The two pre-existing Beijing ECS instances
-   have other named purposes and remain unavailable for reuse without a
-   separate approval.
+1. `ops-engineer` completed candidate deployment and HTTP/network acceptance
+   under infra tasks `#20`, `#29`, and `#31`: exact release `7a72bcd3d4417de58440ad8ee09158577cbc7811`
+   is active on ECS `i-yeqsu6835scva4gwonv3` / EIP `115.190.204.37`, with
+   10 Mbps traffic billing, persistent BBR+fq, exact IP/apex/www Host routing,
+   three full smokes, and Beijing/Shanghai/Guangzhou probes passing.
 2. The exact quote, resource IDs, billing mode, bandwidth, owner, and expected
    recurring cost are frozen in the inventory below. Snapshots, a CLB, or any
    spend outside task `#20` require separate approval.
-3. The company supplies and verifies the applicable ICP filing/license for
-   serving `xvirobotics.com` from mainland China. No filing evidence is present
-   in the source repository or current page.
+3. The ICP gate is verified: MIIT records `京ICP备2026046063号-1` for
+   `xvirobotics.com`, entity `北京十六号机器人科技有限公司`, with audit/update time
+   `2026-07-28 15:26:26`; the user confirmed Volcengine access filing approval.
+   The reviewed release must display the filing number and link to
+   `https://beian.miit.gov.cn/` before production cutover.
 4. `code-reviewer` approves repository changes; `ops-engineer` approves or
    performs ECS, VPC, security group, EIP, DNS, TLS, Caddy, and systemd changes.
 5. A candidate hostname/IP passes functional, security, performance, log,
-   restart, certificate-renewal, and rollback tests.
+   restart, certificate-loading/renewal, and rollback tests. The reviewed
+   production environment contract sets `ROBOTS_HEADER="index, follow"`; the
+   optional reviewed TLS snippet supports a DNS-01 pre-issued fullchain/key
+   without invoking automatic ACME. Direct-IP production access is health-only,
+   advertises `noindex, nofollow`, and does not serve site payloads.
 6. Lead explicitly approves the production DNS cutover.
 
 ## Verified current state
@@ -163,13 +169,15 @@ for every payload file except the manifest itself. `build_payload_bytes` is
 the sum of `stat -c %s` for those same 16 payload files, avoiding
 filesystem-dependent directory accounting from `du`.
 
-`shellcheck`, `actionlint`, and `tidy` were not installed in the current
-environment. Shell syntax, JavaScript syntax, JSON, sitemap XML, Caddy config,
-artifact integrity, clean/dirty provenance, output-path guards, HTTP behavior,
-reload behavior, and required headers were still checked with the available
-repository and system tools. Browser visual,
-WebGL, accessibility, candidate-host TLS/reboot/renewal, 24-hour observation,
-and external performance checks remain later acceptance gates.
+The evidence block above is the historical 2026-07-17 repository snapshot.
+`shellcheck`, `actionlint`, and `tidy` were unavailable then, while the listed
+fallback syntax and runtime checks passed. Tasks `#28`, `#29`, and `#31` later
+closed desktop/mobile WebGL and accessibility checks, reboot persistence,
+external performance, three-Host HTTP routing, and rollback for exact release
+`7a72bcd3d4417de58440ad8ee09158577cbc7811`. Remaining gates are the reviewed
+ICP/config release, production certificate loading/renewal, pinned-origin and
+public HTTPS browser smoke, lead-approved DNS mutation, and 24-72 hour
+post-cutover observation.
 
 ## Current and target architecture
 
@@ -312,8 +320,9 @@ remaining. Do not copy GitHub's certificate or store ACME credentials in Git.
   store. Never put them in `site.env.example`, Git, logs, or `version.json`.
 - Apply unattended security updates under an ops-defined maintenance window
   and monitor reboot requirements.
-- Confirm ICP filing/license and any public-security registration obligation
-  before mainland production cutover.
+- Preserve the verified ICP number and MIIT link in every production release;
+  separately confirm whether public-security registration becomes applicable
+  after production launch.
 - Retain Caddy access/error logs for an approved period with size limits and no
   request-body logging.
 - Treat the public `version.json` source SHA as intentional operational
@@ -370,8 +379,11 @@ GitHub Pages remains production.
 
 ### Phase 2: candidate acceptance
 
-Run the complete acceptance matrix, restart/renewal drills, performance checks,
-monitoring, and release rollback. Maintain at least 24 hours of stable evidence.
+HTTP Host routing, reboot persistence, rollback, performance checks, three full
+smokes, and multi-region probes have passed for the exact candidate. Production
+TLS issuance/renewal and final apex/www browser acceptance remain Phase 3 gates;
+pre-DNS smokes must pin both hostnames to `115.190.204.37` rather than follow
+current public DNS to GitHub Pages.
 
 ### Phase 3: production DNS cutover
 
@@ -401,11 +413,13 @@ Pages or remove `CNAME` until a later, separately approved decommission review.
 
 | Blocker | Owner | Evidence needed |
 | --- | --- | --- |
-| Candidate Caddy/site deployment and host acceptance incomplete | ops task `#20` | systemd/Caddy status, HTTP headers/assets/health, environment binding, rollback evidence |
-| Candidate TLS/restart/renewal/browser/24-hour observation incomplete | ops + website owner | HTTPS certificate, reboot/reload/renewal checks, visual/WebGL/accessibility results, stable observation |
-| ICP filing/license unverified | company/legal + ops | Valid filing tied to domain/entity/provider |
+| ICP footer change not yet reviewed/released | website owner + reviewer | Code-reviewer GO, clean commit, reproducible manifest |
+| Production TLS loading/renewal and final browser acceptance incomplete | ops + website owner | Pre-issued fullchain/key or approved automatic ACME path, HTTPS smoke, renewal check, visual/WebGL/accessibility results |
+| Post-cutover 24-72 hour observation incomplete | ops + website owner | HTTPS/health/error/performance monitoring and rollback readiness |
 | Production DNS cutover not approved | lead | Explicit change-window approval |
 | Google Fonts mainland dependency | website owner + reviewer | Self-hosted licensed fonts or accepted fallback risk |
 
-Until these gates clear, the correct overall verdict is **NO-GO for production
-cutover**, while repository and candidate preparation remain **GO**.
+Until the footer release passes independent review and the lead accepts the
+production checklist, the correct verdict remains **HOLD for mutation**. The
+candidate and compliance gates are otherwise **GO**; actual TLS/DNS changes
+remain `ops-engineer`-owned.

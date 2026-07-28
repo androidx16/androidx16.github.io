@@ -32,4 +32,4 @@ jobs:
             fi
             sleep 0.25
           done
-          BASE_URL=http://127.0.0.1:8080 scripts/smoke-site.sh
+          SMOKE_BASE_URL=http://127.0.0.1:8080 scripts/smoke-site.sh

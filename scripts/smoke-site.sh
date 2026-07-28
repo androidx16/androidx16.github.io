@@ -1,14 +1,74 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-base_url="${BASE_URL:-http://127.0.0.1:8080}"
+if [[ -n "${BASE_URL+x}" ]]; then
+  printf 'BASE_URL is no longer supported; use SMOKE_BASE_URL.\n' >&2
+  exit 2
+fi
+
+base_url="${SMOKE_BASE_URL:-http://127.0.0.1:8080}"
 require_headers="${REQUIRE_SECURITY_HEADERS:-0}"
 require_health="${REQUIRE_HEALTHZ:-0}"
 expected_robots_header="${EXPECTED_ROBOTS_HEADER:-noindex, nofollow}"
+resolve_ip="${SMOKE_RESOLVE_IP:-}"
+allow_public_dns="${ALLOW_PUBLIC_DNS:-0}"
 tmp_dir="$(mktemp -d)"
 trap 'rm -rf "${tmp_dir}"' EXIT
 
+base_url="${base_url%/}"
+if [[ ! "${base_url}" =~ ^(https?)://([A-Za-z0-9.-]+)(:([1-9][0-9]*))?$ ]]; then
+  printf 'SMOKE_BASE_URL must be one HTTP(S) origin without a path: %s\n' \
+    "${base_url}" >&2
+  exit 2
+fi
+
+scheme="${BASH_REMATCH[1]}"
+raw_smoke_host="${BASH_REMATCH[2]}"
+explicit_port="${BASH_REMATCH[4]:-}"
+if [[ "${raw_smoke_host}" == *. ]]; then
+  printf 'SMOKE_BASE_URL hostname must not use a trailing dot.\n' >&2
+  exit 2
+fi
+smoke_host="${raw_smoke_host,,}"
+base_url="${scheme}://${smoke_host}"
+if [[ -n "${explicit_port}" ]]; then
+  base_url+=":${explicit_port}"
+fi
+if [[ "${allow_public_dns}" != "0" && "${allow_public_dns}" != "1" ]]; then
+  printf 'ALLOW_PUBLIC_DNS must be 0 or 1.\n' >&2
+  exit 2
+fi
+if [[ ( "${smoke_host}" == "xvirobotics.com" || \
+        "${smoke_host}" == "www.xvirobotics.com" ) && \
+      -z "${resolve_ip}" && "${allow_public_dns}" != "1" ]]; then
+  printf 'Production hostname smoke requires SMOKE_RESOLVE_IP before DNS cutover.\n' >&2
+  exit 2
+fi
+smoke_port="${explicit_port}"
+if [[ -z "${smoke_port}" ]]; then
+  if [[ "${scheme}" == "https" ]]; then
+    smoke_port=443
+  else
+    smoke_port=80
+  fi
+fi
+
 curl_common=(--fail --silent --show-error --location --max-time 20)
+if [[ -n "${resolve_ip}" ]]; then
+  if [[ ! "${resolve_ip}" =~ ^([0-9]{1,3}\.){3}[0-9]{1,3}$ ]]; then
+    printf 'SMOKE_RESOLVE_IP must be an IPv4 address: %s\n' "${resolve_ip}" >&2
+    exit 2
+  fi
+  IFS=. read -r octet1 octet2 octet3 octet4 <<<"${resolve_ip}"
+  for octet in "${octet1}" "${octet2}" "${octet3}" "${octet4}"; do
+    if (( 10#${octet} > 255 )); then
+      printf 'SMOKE_RESOLVE_IP has an invalid IPv4 octet: %s\n' "${resolve_ip}" >&2
+      exit 2
+    fi
+  done
+  curl_common+=(--resolve "${smoke_host}:${smoke_port}:${resolve_ip}")
+fi
+
 curl "${curl_common[@]}" --dump-header "${tmp_dir}/headers" --output "${tmp_dir}/index.html" "${base_url}/"
 tr -d '\r' <"${tmp_dir}/headers" >"${tmp_dir}/headers.clean"
 grep -Fq '<title>XVI Robotics | Humanoid Foundation Model</title>' "${tmp_dir}/index.html"
@@ -58,3 +118,8 @@ fi
 
 printf 'smoke=PASS\n'
 printf 'base_url=%s\n' "${base_url}"
+if [[ -n "${resolve_ip}" ]]; then
+  printf 'pinned_resolve=%s:%s:%s\n' "${smoke_host}" "${smoke_port}" "${resolve_ip}"
+else
+  printf 'pinned_resolve=none\n'
+fi

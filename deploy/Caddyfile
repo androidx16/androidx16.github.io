@@ -4,7 +4,7 @@
 	persist_config off
 }
 
-{$SITE_ADDRESS:http://127.0.0.1:8080} {
+(xvirobotics_site) {
 	encode zstd gzip
 
 	log {
@@ -40,3 +40,12 @@
 		file_server
 	}
 }
+
+{$SITE_ADDRESS:http://127.0.0.1:8080} {
+	import xvirobotics_site
+}
+
+# Optional additional production site blocks. A glob with no matches is safe.
+# Ops installs only a reviewed snippet when splitting direct-IP HTTP from an
+# apex/www site that uses a DNS-01 pre-issued certificate.
+import {$SITE_CONFIG_GLOB:/etc/caddy/xvirobotics-sites/*.caddy}
