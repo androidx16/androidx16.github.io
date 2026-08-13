@@ -52,9 +52,12 @@ for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-res
   grep -Eq '岗位职责|工作职责' "${path}"
   grep -Fq '任职要求' "${path}"
   grep -Fq '<a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026046063号-1</a>' "${path}"
+  grep -Fq 'data-zh>联系我们' "${path}"
+  grep -Fq 'data-zh>发送申请邮件 →' "${path}"
   grep -Fq "<loc>https://xvirobotics.com/${path}</loc>" sitemap.xml
 done
 grep -Fq 'EnvironmentFile=/etc/xvirobotics/site.env' deploy/caddy.service.d/override.conf
+grep -Fq '@revalidate path / /index.html /*.js /*.jpg /assets/* /vendor/* /careers.html /careers/* /robots.txt /sitemap.xml /version.json' deploy/Caddyfile
 grep -Fq 'SMOKE_RESOLVE_IP=115.190.204.37 SMOKE_BASE_URL="${smoke_base_url}"' deploy/README.md
 grep -Fq 'install -d -o root -g caddy -m 0750 \' deploy/README.md
 grep -Fq '/etc/xvirobotics/tls /etc/caddy/xvirobotics-sites' deploy/README.md
@@ -222,7 +225,7 @@ class FilingParser(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
-        if tag == "footer" and "footer" in attributes.get("class", "").split():
+        if tag == "footer":
             self.footer_depth += 1
         if tag == "a" and self.footer_depth:
             self.current_link = {**attributes, "text": ""}

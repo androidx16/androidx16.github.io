@@ -77,9 +77,17 @@ curl "${curl_common[@]}" --output "${tmp_dir}/careers.html" "${base_url}/careers
 grep -Fq '<title>Careers | XVI Robotics</title>' "${tmp_dir}/careers.html"
 grep -Fq 'RSI 研究员' "${tmp_dir}/careers.html"
 
+declare -A expected_titles=(
+  [careers/rsi-researcher.html]='RSI Researcher | Careers | XVI Robotics'
+  [careers/agent-infra.html]='Full-stack Engineer · Agent Infra | Careers | XVI Robotics'
+  [careers/vla-researcher.html]='VLA Full-stack Researcher | Careers | XVI Robotics'
+  [careers/ai-infra.html]='AI Infra Engineer · Training &amp; Inference | Careers | XVI Robotics'
+  [careers/robot-control.html]='Humanoid Motion Control Engineer / Researcher | Careers | XVI Robotics'
+)
 for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-researcher.html careers/ai-infra.html careers/robot-control.html; do
   curl "${curl_common[@]}" --output "${tmp_dir}/$(basename "${path}")" "${base_url}/${path}"
-  grep -Eq '<title>[^<]+\| Careers \| XVI Robotics</title>' "${tmp_dir}/$(basename "${path}")"
+  grep -Fq "<title>${expected_titles[${path}]}</title>" "${tmp_dir}/$(basename "${path}")"
+  grep -Fq "<link rel=\"canonical\" href=\"https://xvirobotics.com/${path}\">" "${tmp_dir}/$(basename "${path}")"
   grep -Fq 'hr@xvirobotics.com' "${tmp_dir}/$(basename "${path}")"
 done
 

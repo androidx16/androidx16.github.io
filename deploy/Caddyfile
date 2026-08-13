@@ -21,7 +21,7 @@
 		X-Frame-Options "DENY"
 	}
 
-	@revalidate path / /index.html /*.js /*.jpg /assets/* /vendor/* /robots.txt /sitemap.xml /version.json
+	@revalidate path / /index.html /*.js /*.jpg /assets/* /vendor/* /careers.html /careers/* /robots.txt /sitemap.xml /version.json
 	header @revalidate Cache-Control "public, max-age=0, must-revalidate"
 
 	@glb path /vendor/*.glb
