@@ -11,6 +11,12 @@ required=(
   moonbase-scene.js
   robots.txt
   sitemap.xml
+  careers/rsi-researcher.html
+  careers/agent-infra.html
+  careers/vla-researcher.html
+  careers/ai-infra.html
+  careers/robot-control.html
+  careers/job.css
   deploy/Caddyfile
   deploy/site.env.example
   deploy/site.env.production.example
@@ -39,6 +45,14 @@ grep -Fq '<link rel="canonical" href="https://xvirobotics.com/careers.html">' ca
 grep -Fq 'hr@xvirobotics.com' careers.html
 grep -Fq 'careers.html' index.html
 grep -Fq '<loc>https://xvirobotics.com/careers.html</loc>' sitemap.xml
+for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-researcher.html careers/ai-infra.html careers/robot-control.html; do
+  grep -Fq "href=\"${path}\"" careers.html
+  grep -Fq 'hr@xvirobotics.com' "${path}"
+  grep -Fq '岗位使命' "${path}"
+  grep -Eq '岗位职责|工作职责' "${path}"
+  grep -Fq '任职要求' "${path}"
+  grep -Fq "<loc>https://xvirobotics.com/${path}</loc>" sitemap.xml
+done
 grep -Fq 'EnvironmentFile=/etc/xvirobotics/site.env' deploy/caddy.service.d/override.conf
 grep -Fq 'SMOKE_RESOLVE_IP=115.190.204.37 SMOKE_BASE_URL="${smoke_base_url}"' deploy/README.md
 grep -Fq 'install -d -o root -g caddy -m 0750 \' deploy/README.md

@@ -52,7 +52,7 @@ elif [[ -e "${output_dir}" ]]; then
   exit 2
 fi
 
-install -d -m 0755 "${output_dir}" "${output_dir}/assets" "${output_dir}/vendor"
+install -d -m 0755 "${output_dir}" "${output_dir}/assets" "${output_dir}/vendor" "${output_dir}/careers"
 install -m 0644 \
   "${repo_root}/index.html" \
   "${repo_root}/careers.html" \
@@ -64,6 +64,7 @@ install -m 0644 \
   "${output_dir}/"
 cp -a "${repo_root}/assets/." "${output_dir}/assets/"
 cp -a "${repo_root}/vendor/." "${output_dir}/vendor/"
+cp -a "${repo_root}/careers/." "${output_dir}/careers/"
 find "${output_dir}" -type d -exec chmod 0755 {} +
 find "${output_dir}" -type f -exec chmod 0644 {} +
 

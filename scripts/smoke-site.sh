@@ -77,6 +77,12 @@ curl "${curl_common[@]}" --output "${tmp_dir}/careers.html" "${base_url}/careers
 grep -Fq '<title>Careers | XVI Robotics</title>' "${tmp_dir}/careers.html"
 grep -Fq 'RSI 研究员' "${tmp_dir}/careers.html"
 
+for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-researcher.html careers/ai-infra.html careers/robot-control.html; do
+  curl "${curl_common[@]}" --output "${tmp_dir}/$(basename "${path}")" "${base_url}/${path}"
+  grep -Eq '<title>[^<]+\| Careers \| XVI Robotics</title>' "${tmp_dir}/$(basename "${path}")"
+  grep -Fq 'hr@xvirobotics.com' "${tmp_dir}/$(basename "${path}")"
+done
+
 for path in \
   assets/logo-white.png \
   vendor/three.module.min.js \
