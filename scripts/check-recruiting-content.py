@@ -87,27 +87,47 @@ def expected_elements(lines: list[str]) -> list[tuple[str, str]]:
     return elements
 
 
+def expected_overview_elements(
+    intro: list[str], global_sections: dict[str, list[str]]
+) -> list[tuple[str, str]]:
+    expected: list[tuple[str, str]] = [("p", "# XVI Robotics 招聘岗位")]
+    expected.extend(expected_elements([line for line in intro if not line.startswith("# ")]))
+    for heading in ("岗位协作关系", "我们共同寻找的人", "申请方式"):
+        expected.append(("h2", heading))
+        expected.extend(expected_elements(global_sections[heading]))
+    return expected
+
+
+def expected_job_elements(title: str, sections: dict[str, list[str]]) -> list[tuple[str, str]]:
+    expected: list[tuple[str, str]] = [("h2", title)]
+    for heading in ("岗位使命", "你将负责", "我们希望你"):
+        expected.append(("h3", heading))
+        expected.extend(expected_elements(sections[heading]))
+    return expected
+
+
+def assert_page_elements(page: Path, expected: list[tuple[str, str]], label: str) -> None:
+    rendered = page_elements(page)
+    assert rendered == expected, (f"{label} sequence mismatch", rendered, expected)
+
+
 def main() -> None:
     intro, jobs, global_sections = parse_sections(SOURCE.read_text().splitlines())
-    overview_expected: list[tuple[str, str]] = [("p", "# XVI Robotics 招聘岗位")]
-    overview_expected.extend(expected_elements([line for line in intro if not line.startswith("# ")]))
-    for section in ("岗位协作关系", "我们共同寻找的人", "申请方式"):
-        overview_expected.append(("h2", section))
-        overview_expected.extend(expected_elements(global_sections[section]))
-    overview = page_elements(ROOT / "careers.html")
-    assert overview == overview_expected, ("overview sequence mismatch", overview, overview_expected)
+    assert_page_elements(
+        ROOT / "careers.html",
+        expected_overview_elements(intro, global_sections),
+        "overview",
+    )
 
     for job in jobs:
         slug = JOB_SLUGS[str(job["title"])]
         sections = job["sections"]
         assert isinstance(sections, dict)
-        expected: list[tuple[str, str]] = []
-        expected.append(("h2", str(job["title"])))
-        for heading in ("岗位使命", "你将负责", "我们希望你"):
-            expected.append(("h3", heading))
-            expected.extend(expected_elements(sections[heading]))
-        rendered = page_elements(ROOT / f"careers/{slug}.html")
-        assert rendered == expected, (f"{slug} sequence mismatch", rendered, expected)
+        assert_page_elements(
+            ROOT / f"careers/{slug}.html",
+            expected_job_elements(str(job["title"]), sections),
+            slug,
+        )
 
     for page in PAGES:
         markup = page.read_text()

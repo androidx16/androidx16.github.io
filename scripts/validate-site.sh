@@ -46,15 +46,59 @@ grep -Fq 'hr@xvirobotics.com' careers.html
 grep -Fq 'careers.html' index.html
 grep -Fq '<loc>https://xvirobotics.com/careers.html</loc>' sitemap.xml
 python3 scripts/check-recruiting-content.py
+python3 - <<'PY'
+import importlib.util
+import tempfile
+from pathlib import Path
+
+checker_path = Path("scripts/check-recruiting-content.py")
+spec = importlib.util.spec_from_file_location("check_recruiting_content", checker_path)
+assert spec and spec.loader
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
+intro, jobs, global_sections = checker.parse_sections(checker.SOURCE.read_text().splitlines())
+
+
+def assert_mutation_fails(original: Path, needle: str, replacement: str, expected, label: str) -> None:
+    mutated = original.read_text().replace(needle, replacement, 1)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8") as handle:
+        handle.write(mutated)
+        handle.flush()
+        try:
+            checker.assert_page_elements(Path(handle.name), expected, label)
+        except AssertionError:
+            return
+    raise AssertionError(f"checker accepted {label} mutation")
+
+
+assert_mutation_fails(
+    Path("careers.html"),
+    "<h2>岗位协作关系</h2>",
+    "<h2>岗位协作关系（篡改）</h2>",
+    checker.expected_overview_elements(intro, global_sections),
+    "overview h2",
+)
+first_job = jobs[0]
+sections = first_job["sections"]
+assert isinstance(sections, dict)
+assert_mutation_fails(
+    Path(f"careers/{checker.JOB_SLUGS[str(first_job['title'])]}.html"),
+    "<h3>岗位使命</h3>",
+    "<h3>岗位使命（篡改）</h3>",
+    checker.expected_job_elements(str(first_job["title"]), sections),
+    "detail h3",
+)
+print("recruiting_heading_negative_mutations=PASS")
+PY
 for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-researcher.html careers/ai-infra.html careers/robot-control.html; do
   grep -Fq "href=\"${path}\"" careers.html
   grep -Fq 'hr@xvirobotics.com' "${path}"
   grep -Fq '岗位使命' "${path}"
-  grep -Eq '岗位职责|工作职责' "${path}"
-  grep -Fq '任职要求' "${path}"
+  grep -Eq '岗位职责|工作职责|你将负责' "${path}"
+  grep -Eq '任职要求|我们希望你' "${path}"
   grep -Fq '<a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026046063号-1</a>' "${path}"
-  grep -Fq 'data-zh>联系我们' "${path}"
-  grep -Fq 'data-zh>发送申请邮件 →' "${path}"
+  grep -Fq '<span data-zh>联系我们' "${path}"
+  grep -Fq '<span data-zh>发送申请邮件 →' "${path}"
   grep -Fq "<loc>https://xvirobotics.com/${path}</loc>" sitemap.xml
 done
 grep -Fq 'EnvironmentFile=/etc/xvirobotics/site.env' deploy/caddy.service.d/override.conf
