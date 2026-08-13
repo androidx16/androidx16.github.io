@@ -98,9 +98,9 @@ for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-res
   grep -Eq '任职要求|我们希望你' "${path}"
   grep -Fq '<a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026046063号-1</a>' "${path}"
   grep -Fq '<span data-zh>联系我们' "${path}"
-  grep -Fq '<span data-zh>发送申请邮件 →' "${path}"
   grep -Fq "<loc>https://xvirobotics.com/${path}</loc>" sitemap.xml
 done
+grep -Fq '<span data-zh>发送申请邮件 →' careers.html
 grep -Fq 'EnvironmentFile=/etc/xvirobotics/site.env' deploy/caddy.service.d/override.conf
 grep -Fq '@revalidate path / /index.html /*.js /*.jpg /assets/* /vendor/* /careers.html /careers/* /robots.txt /sitemap.xml /version.json' deploy/Caddyfile
 grep -Fq 'SMOKE_RESOLVE_IP=115.190.204.37 SMOKE_BASE_URL="${smoke_base_url}"' deploy/README.md
