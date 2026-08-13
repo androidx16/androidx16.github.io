@@ -45,6 +45,7 @@ grep -Fq '<link rel="canonical" href="https://xvirobotics.com/careers.html">' ca
 grep -Fq 'hr@xvirobotics.com' careers.html
 grep -Fq 'careers.html' index.html
 grep -Fq '<loc>https://xvirobotics.com/careers.html</loc>' sitemap.xml
+python3 scripts/check-recruiting-content.py
 for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-researcher.html careers/ai-infra.html careers/robot-control.html; do
   grep -Fq "href=\"${path}\"" careers.html
   grep -Fq 'hr@xvirobotics.com' "${path}"
