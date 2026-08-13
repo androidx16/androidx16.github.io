@@ -51,6 +51,7 @@ for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-res
   grep -Fq '岗位使命' "${path}"
   grep -Eq '岗位职责|工作职责' "${path}"
   grep -Fq '任职要求' "${path}"
+  grep -Fq '<a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer">京ICP备2026046063号-1</a>' "${path}"
   grep -Fq "<loc>https://xvirobotics.com/${path}</loc>" sitemap.xml
 done
 grep -Fq 'EnvironmentFile=/etc/xvirobotics/site.env' deploy/caddy.service.d/override.conf
@@ -253,21 +254,22 @@ def filing_contract_passes(markup):
     )
 
 
-source = Path("index.html").read_text()
+html_pages = [Path("index.html"), Path("careers.html")]
 anchor = (
     '<a class="icp-link" href="https://beian.miit.gov.cn/" target="_blank" '
     'rel="noopener noreferrer">京ICP备2026046063号-1</a>'
 )
-assert anchor in source
-assert filing_contract_passes(source)
-
-# Negative mutations must not satisfy the contract.
-assert not filing_contract_passes(source.replace(' target="_blank"', "", 1))
-assert not filing_contract_passes(source.replace(' rel="noopener noreferrer"', "", 1))
-assert not filing_contract_passes(source.replace(anchor, f"<!-- {anchor} -->", 1))
-assert not filing_contract_passes(source.replace(anchor, "", 1) + anchor)
-print("icp_footer_contract=PASS")
-print("icp_footer_negative_mutations=PASS")
+for page in html_pages:
+    source = page.read_text()
+    assert anchor in source, page
+    assert filing_contract_passes(source), page
+    # Negative mutations must not satisfy the contract.
+    assert not filing_contract_passes(source.replace(' target="_blank"', "", 1)), page
+    assert not filing_contract_passes(source.replace(' rel="noopener noreferrer"', "", 1)), page
+    assert not filing_contract_passes(source.replace(anchor, f"<!-- {anchor} -->", 1)), page
+    assert not filing_contract_passes(source.replace(anchor, "", 1) + anchor), page
+print("icp_footer_contract_pages=PASS")
+print("icp_footer_negative_mutations_pages=PASS")
 PY
 
 python3 -m json.tool vendor/h2-kinematics.json >/dev/null
