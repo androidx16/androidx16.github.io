@@ -28,7 +28,9 @@ class CanonicalTextParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
         self.depth = 0
-        self.text: list[str] = []
+        self.elements: list[tuple[str, str]] = []
+        self.current_tag: str | None = None
+        self.current_data: list[str] = []
 
     def handle_starttag(self, tag, attrs):
         attributes = dict(attrs)
@@ -36,14 +38,22 @@ class CanonicalTextParser(HTMLParser):
             self.depth += 1
         elif self.depth:
             self.depth += 1
+        if self.depth and tag in {"h2", "h3", "p", "li"}:
+            self.current_tag = tag
+            self.current_data = []
 
     def handle_endtag(self, tag):
+        if self.depth and tag in {"h2", "h3", "p", "li"} and self.current_tag == tag:
+            value = re.sub(r"\s+", " ", sync.normalize_markdown_inline(" ".join(self.current_data))).strip()
+            self.elements.append((tag, value))
+            self.current_tag = None
+            self.current_data = []
         if self.depth:
             self.depth -= 1
 
     def handle_data(self, data):
-        if self.depth:
-            self.text.append(data)
+        if self.depth and self.current_tag:
+            self.current_data.append(data)
 
 
 def source_text(lines: list[str]) -> list[str]:
@@ -58,32 +68,46 @@ def source_text(lines: list[str]) -> list[str]:
     return values
 
 
-def page_text(page: Path) -> str:
+def page_elements(page: Path) -> list[tuple[str, str]]:
     parser = CanonicalTextParser()
     parser.feed(page.read_text())
-    return re.sub(r"\s+", " ", sync.normalize_markdown_inline(" ".join(parser.text)))
+    return parser.elements
+
+
+def expected_elements(lines: list[str]) -> list[tuple[str, str]]:
+    elements: list[tuple[str, str]] = []
+    for line in lines:
+        stripped = line.strip()
+        if not stripped:
+            continue
+        if stripped.startswith("- "):
+            elements.append(("li", re.sub(r"\s+", " ", sync.normalize_markdown_inline(stripped[2:]))))
+        elif not stripped.startswith("#"):
+            elements.append(("p", re.sub(r"\s+", " ", sync.normalize_markdown_inline(stripped))))
+    return elements
 
 
 def main() -> None:
     intro, jobs, global_sections = parse_sections(SOURCE.read_text().splitlines())
-    all_text = " ".join(source_text(intro))
+    overview_expected: list[tuple[str, str]] = [("p", "# XVI Robotics 招聘岗位")]
+    overview_expected.extend(expected_elements([line for line in intro if not line.startswith("# ")]))
     for section in ("岗位协作关系", "我们共同寻找的人", "申请方式"):
-        all_text += " " + " ".join(source_text(global_sections[section]))
-    overview = page_text(ROOT / "careers.html")
-    for value in source_text(intro):
-        assert value in overview, f"overview missing: {value}"
-    for section in ("岗位协作关系", "我们共同寻找的人", "申请方式"):
-        for value in source_text(global_sections[section]):
-            assert value.replace("`", "") in overview, f"overview missing: {value}"
+        overview_expected.append(("h2", section))
+        overview_expected.extend(expected_elements(global_sections[section]))
+    overview = page_elements(ROOT / "careers.html")
+    assert overview == overview_expected, ("overview sequence mismatch", overview, overview_expected)
 
     for job in jobs:
         slug = JOB_SLUGS[str(job["title"])]
-        rendered = page_text(ROOT / f"careers/{slug}.html")
         sections = job["sections"]
         assert isinstance(sections, dict)
+        expected: list[tuple[str, str]] = []
+        expected.append(("h2", str(job["title"])))
         for heading in ("岗位使命", "你将负责", "我们希望你"):
-            for value in source_text(sections[heading]):
-                assert value in rendered, f"{slug} missing: {value}"
+            expected.append(("h3", heading))
+            expected.extend(expected_elements(sections[heading]))
+        rendered = page_elements(ROOT / f"careers/{slug}.html")
+        assert rendered == expected, (f"{slug} sequence mismatch", rendered, expected)
 
     for page in PAGES:
         markup = page.read_text()

@@ -140,6 +140,16 @@ def inject_once(page: Path, marker: str, replacement: str) -> None:
     source = page.read_text()
     pattern = re.compile(rf"<!-- canonical:{re.escape(marker)}:start -->.*?<!-- canonical:{re.escape(marker)}:end -->", re.S)
     wrapped = f"<!-- canonical:{marker}:start -->{replacement}<!-- canonical:{marker}:end -->"
+    if marker != "overview":
+        # The role pages previously contained a hand-written English hero and
+        # abbreviated Mission/Responsibilities/Qualifications sections before
+        # the canonical block. Remove that stale preamble so the visible JD is
+        # sourced only from recruiting-jobs.md, with no duplicate or divergent
+        # copy left above the generated content.
+        canonical_start = source.find(f"<!-- canonical:{marker}:start -->")
+        main_start = source.find("<main>")
+        if main_start >= 0 and canonical_start > main_start:
+            source = source[: main_start + len("<main>")] + source[canonical_start:]
     if pattern.search(source):
         source = pattern.sub(wrapped, source, count=1)
     else:
