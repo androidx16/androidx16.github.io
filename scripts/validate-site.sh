@@ -6,6 +6,7 @@ cd "${repo_root}"
 
 required=(
   index.html
+  careers.html
   h2-robot.js
   moonbase-scene.js
   robots.txt
@@ -34,6 +35,10 @@ grep -Fq '<link rel="canonical" href="https://xvirobotics.com/">' index.html
 grep -Fq '<meta name="description"' index.html
 grep -Fq 'https://xvirobotics.com/sitemap.xml' robots.txt
 grep -Fq '<loc>https://xvirobotics.com/</loc>' sitemap.xml
+grep -Fq '<link rel="canonical" href="https://xvirobotics.com/careers.html">' careers.html
+grep -Fq 'hr@xvirobotics.com' careers.html
+grep -Fq 'careers.html' index.html
+grep -Fq '<loc>https://xvirobotics.com/careers.html</loc>' sitemap.xml
 grep -Fq 'EnvironmentFile=/etc/xvirobotics/site.env' deploy/caddy.service.d/override.conf
 grep -Fq 'SMOKE_RESOLVE_IP=115.190.204.37 SMOKE_BASE_URL="${smoke_base_url}"' deploy/README.md
 grep -Fq 'install -d -o root -g caddy -m 0750 \' deploy/README.md

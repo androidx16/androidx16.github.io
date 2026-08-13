@@ -72,6 +72,10 @@ fi
 curl "${curl_common[@]}" --dump-header "${tmp_dir}/headers" --output "${tmp_dir}/index.html" "${base_url}/"
 tr -d '\r' <"${tmp_dir}/headers" >"${tmp_dir}/headers.clean"
 grep -Fq '<title>XVI Robotics | Humanoid Foundation Model</title>' "${tmp_dir}/index.html"
+grep -Fq 'href="careers.html"' "${tmp_dir}/index.html"
+curl "${curl_common[@]}" --output "${tmp_dir}/careers.html" "${base_url}/careers.html"
+grep -Fq '<title>Careers | XVI Robotics</title>' "${tmp_dir}/careers.html"
+grep -Fq 'RSI 研究员' "${tmp_dir}/careers.html"
 
 for path in \
   assets/logo-white.png \

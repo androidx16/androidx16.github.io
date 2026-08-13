@@ -117,6 +117,30 @@
             text-decoration: none;
         }
 
+        .careers-link {
+            font-family: 'IBM Plex Mono', 'Noto Sans SC', monospace;
+            font-size: 12px;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #7ee0ff;
+            text-decoration: none;
+            transition: color 0.2s ease, text-shadow 0.2s ease;
+        }
+
+        .careers-link:hover,
+        .careers-link:focus-visible,
+        .contact-link:focus-visible {
+            color: #ffffff;
+            text-shadow: 0 0 18px rgba(126, 224, 255, 0.4);
+        }
+
+        .careers-link:focus-visible,
+        .contact-link:focus-visible {
+            outline: 1px solid rgba(126, 224, 255, 0.75);
+            outline-offset: 5px;
+            border-radius: 2px;
+        }
+
         .contact-link:hover {
             color: #ffffff;
         }
@@ -368,6 +392,10 @@
                 letter-spacing: 0.12em;
             }
 
+            .careers-link {
+                letter-spacing: 0.08em;
+            }
+
             .cta {
                 font-size: 12px;
                 letter-spacing: 0.05em;
@@ -457,6 +485,9 @@
         <nav class="nav">
             <img src="assets/logo-white.png" alt="XVI Robotics" class="logo">
             <div class="nav-right">
+                <a class="careers-link" href="careers.html" aria-label="Careers / 招聘">
+                    <span data-lang-en>Careers</span><span data-lang-cn>招聘</span>
+                </a>
                 <a class="contact-link" data-mailto>
                     <span data-lang-en>Contact</span><span data-lang-cn>联系我们</span>
                 </a>

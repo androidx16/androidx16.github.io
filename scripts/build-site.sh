@@ -55,6 +55,7 @@ fi
 install -d -m 0755 "${output_dir}" "${output_dir}/assets" "${output_dir}/vendor"
 install -m 0644 \
   "${repo_root}/index.html" \
+  "${repo_root}/careers.html" \
   "${repo_root}/h2-robot.js" \
   "${repo_root}/moonbase-scene.js" \
   "${repo_root}/logo-new-mark.jpg" \
