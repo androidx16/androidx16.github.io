@@ -59,6 +59,13 @@ install -m 0644 \
   "${repo_root}/h2-robot.js" \
   "${repo_root}/moonbase-scene.js" \
   "${repo_root}/logo-new-mark.jpg" \
+  "${repo_root}/favicon.ico" \
+  "${repo_root}/favicon-16.png" \
+  "${repo_root}/favicon-32.png" \
+  "${repo_root}/apple-touch-icon.png" \
+  "${repo_root}/icon-192.png" \
+  "${repo_root}/icon-512.png" \
+  "${repo_root}/site.webmanifest" \
   "${repo_root}/robots.txt" \
   "${repo_root}/sitemap.xml" \
   "${output_dir}/"
