@@ -87,17 +87,6 @@ def expected_elements(lines: list[str]) -> list[tuple[str, str]]:
     return elements
 
 
-def expected_overview_elements(
-    intro: list[str], global_sections: dict[str, list[str]]
-) -> list[tuple[str, str]]:
-    expected: list[tuple[str, str]] = [("p", "# XVI Robotics 招聘岗位")]
-    expected.extend(expected_elements([line for line in intro if not line.startswith("# ")]))
-    for heading in ("岗位协作关系", "我们共同寻找的人", "申请方式"):
-        expected.append(("h2", heading))
-        expected.extend(expected_elements(global_sections[heading]))
-    return expected
-
-
 def expected_job_elements(title: str, sections: dict[str, list[str]]) -> list[tuple[str, str]]:
     expected: list[tuple[str, str]] = [("h2", title)]
     for heading in ("岗位使命", "你将负责", "我们希望你"):
@@ -113,10 +102,11 @@ def assert_page_elements(page: Path, expected: list[tuple[str, str]], label: str
 
 def main() -> None:
     intro, jobs, global_sections = parse_sections(SOURCE.read_text().splitlines())
-    assert_page_elements(
-        ROOT / "careers.html",
-        expected_overview_elements(intro, global_sections),
-        "overview",
+    del intro, global_sections  # overview page no longer renders canonical sections
+    overview_markup = (ROOT / "careers.html").read_text()
+    assert "canonical-overview" not in overview_markup, (
+        "careers.html must not render the canonical overview sections; "
+        "the designed hero, mission and apply CTA carry that copy"
     )
 
     for job in jobs:

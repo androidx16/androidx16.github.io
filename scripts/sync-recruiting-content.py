@@ -126,14 +126,22 @@ def render_job(job: dict[str, object], digest: str) -> str:
     return "".join(chunks)
 
 
-def render_global(intro: list[str], sections: dict[str, list[str]], digest: str) -> str:
-    chunks = [f'<section class="canonical-overview" lang="zh" data-recruiting-source-sha256="{digest}">']
-    chunks.append(render_lines(intro))
-    for heading in ("岗位协作关系", "我们共同寻找的人", "申请方式"):
-        chunks.append(f"<h2>{html.escape(heading)}</h2>")
-        chunks.append(render_lines(sections[heading]))
-    chunks.append("</section>")
-    return "".join(chunks)
+def stamp_source_meta(page: Path) -> None:
+    """Refresh the canonical-source hash stamp without rendering content.
+
+    The careers overview page no longer renders the canonical global
+    sections (岗位协作关系 / 我们共同寻找的人 / 申请方式); the designed
+    hero, mission and apply CTA cover that copy. The page still carries
+    the source-hash stamp so drift in recruiting-jobs.md is detectable.
+    """
+
+    source = page.read_text()
+    meta = f'<meta name="recruiting-source-sha256" content="{source_hash()}">'
+    if 'name="recruiting-source-sha256"' in source:
+        source = re.sub(r'<meta name="recruiting-source-sha256" content="[0-9a-f]+">', meta, source, count=1)
+    else:
+        source = source.replace("</head>", meta + "</head>", 1)
+    page.write_text(source)
 
 
 def inject_once(page: Path, marker: str, replacement: str) -> None:
@@ -166,8 +174,9 @@ def main() -> None:
     digest = source_hash()
     lines = SOURCE.read_text().splitlines()
     intro, jobs, global_sections = parse_sections(lines)
+    del intro, global_sections  # overview page no longer renders canonical sections
     by_slug = {JOB_SLUGS[str(job["title"])] : job for job in jobs}
-    inject_once(ROOT / "careers.html", "overview", render_global(intro, global_sections, digest))
+    stamp_source_meta(ROOT / "careers.html")
     for slug, job in by_slug.items():
         inject_once(ROOT / f"careers/{slug}.html", slug, render_job(job, digest))
     print(f"recruiting_source_sha256={digest}")

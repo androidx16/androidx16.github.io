@@ -71,13 +71,6 @@ def assert_mutation_fails(original: Path, needle: str, replacement: str, expecte
     raise AssertionError(f"checker accepted {label} mutation")
 
 
-assert_mutation_fails(
-    Path("careers.html"),
-    "<h2>岗位协作关系</h2>",
-    "<h2>岗位协作关系（篡改）</h2>",
-    checker.expected_overview_elements(intro, global_sections),
-    "overview h2",
-)
 first_job = jobs[0]
 sections = first_job["sections"]
 assert isinstance(sections, dict)
