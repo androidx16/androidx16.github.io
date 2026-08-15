@@ -115,20 +115,20 @@
 
 ### 岗位使命
 
-为人形机器人构建“梦境”：建设高保真仿真环境与合成数据的 Agentic Workflow，让机器人模型在梦中持续学习、快速成长。
+为人形机器人构建“梦境”：用 Vibe Coding 和 Agentic Workflow 构建 GTA 级别的高保真仿真城市与合成数据管线，让机器人模型在梦中持续学习、快速成长。
 
 ### 你将负责
 
-- 构建支撑机器人模型训练、评测与数据生成的高保真仿真环境。
-- 设计并构建高效的合成数据 Agentic Workflow，让数据生成、筛选与评估全自动运转。
-- 建设数据质量评估体系，确保合成数据真正提升模型能力。
+- 用 Agent 构建城市级高保真仿真环境——建筑、街道、光照、天气、行人与动态交互元素，达到 GTA 级的规模与真实感。
+- 设计并构建高效的合成数据 Agentic Workflow，让场景生成、数据采集、筛选与评估全自动运转。
+- 建设数据质量与真实感评估体系，确保合成数据真正提升模型能力。
 - 与 VLA 和运控团队协作，定义数据规格与接口，打通从仿真到真机的数据链路。
 
 ### 我们希望你
 
 - 有极强的 Agent Engineering / Vibe Coding 能力，善于用 Agent 构建高效的 Agentic Workflow，把复杂流程做成稳定可靠的自动化系统。
-- 熟悉 Isaac Sim/Lab、MuJoCo、Unity/Unreal 等仿真或渲染工具链中的一种或多种。
-- 有仿真环境、数字资产管线或合成数据生成的实际构建经验。
+- 有游戏 3D 建模、技术美术（TA）、程序化生成（PCG / Houdini）或游戏引擎（Unity/Unreal）开发经验者优先。
+- 有仿真环境、数字资产管线或大规模场景生成的实际构建经验。
 - 理解机器人模型训练的数据需求，能与模型团队高效协作。
 
 ---
@@ -250,18 +250,18 @@ Build the humanoid's "motor cerebellum": develop a SONIC-like general whole-body
 
 ### Mission
 
-Build dreams for humanoid robots: high-fidelity simulation environments and agentic workflows for synthetic data — so robot models keep learning and growing in their dreams.
+Build dreams for humanoid robots: use vibe coding and agentic workflows to build GTA-scale, high-fidelity simulated cities and synthetic data pipelines — so robot models keep learning and growing in their dreams.
 
 ### What You'll Do
 
-- Build high-fidelity simulation environments supporting robot model training, evaluation, and data generation.
-- Design and build efficient agentic workflows for synthetic data, fully automating data generation, filtering, and assessment.
-- Build data quality assessment systems to ensure synthetic data genuinely improves model capability.
+- Use agents to build city-scale, high-fidelity simulation environments — buildings, streets, lighting, weather, pedestrians, and dynamic interactive elements — at GTA-level scale and realism.
+- Design and build efficient agentic workflows for synthetic data, fully automating scene generation, data collection, filtering, and assessment.
+- Build data quality and realism assessment systems to ensure synthetic data genuinely improves model capability.
 - Work with the VLA and control teams to define data specs and interfaces, connecting the pipeline from simulation to real robots.
 
 ### What We're Looking For
 
 - Exceptional agent engineering / vibe coding ability — skilled at building efficient agentic workflows, turning complex pipelines into stable, reliable automated systems with agents.
-- Familiar with one or more simulation or rendering toolchains: Isaac Sim/Lab, MuJoCo, Unity/Unreal, etc.
-- Hands-on experience building simulation environments, digital asset pipelines, or synthetic data generation.
+- Experience in game 3D modeling, technical art (TA), procedural generation (PCG / Houdini), or game engine development (Unity/Unreal) is a plus.
+- Hands-on experience building simulation environments, digital asset pipelines, or large-scale scene generation.
 - Understanding of the data needs of robot model training; able to collaborate effectively with model teams.
