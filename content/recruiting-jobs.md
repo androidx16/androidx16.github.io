@@ -59,6 +59,7 @@
 - 研究和优化 VLA 模型架构，探索 Linear Attention、KDA 等高效序列建模方法，提升模型对长时序任务和复杂动作序列的建模与推理能力。
 - 建设多模态和机器人数据的清洗、配比、标注、合成与质量评估流程。
 - 提升模型在跨任务、跨场景、跨本体和长时程任务中的泛化能力。
+- 研究 VLA 之上的顶层 Agent，负责任务分解、高层规划与长时程任务决策。
 - 将模型部署到真实人形机器人，并根据真机结果持续迭代。
 
 ### 我们希望你
@@ -109,6 +110,26 @@
 - 有使用强化学习训练人形机器人全身运动策略的经验，理解奖励设计、Domain Randomization 和真机迁移。
 - 熟悉机器人运动学、动力学和状态估计，具备扎实的 C++、Python 和 Linux 工程能力。
 - 有真实机器人调试经验，能够独立定位软硬件链路中的问题；有遥操作或遥操数据行为学习经验者优先。
+
+## 6. 人形机器人造梦师 / Humanoid Dream Architect（仿真与合成数据）
+
+### 岗位使命
+
+为人形机器人构建“梦境”：建设高保真仿真环境与合成数据的 Agentic Workflow，让机器人模型在梦中持续学习、快速成长。
+
+### 你将负责
+
+- 构建支撑机器人模型训练、评测与数据生成的高保真仿真环境。
+- 设计并构建高效的合成数据 Agentic Workflow，让数据生成、筛选与评估全自动运转。
+- 建设数据质量评估体系，确保合成数据真正提升模型能力。
+- 与 VLA 和运控团队协作，定义数据规格与接口，打通从仿真到真机的数据链路。
+
+### 我们希望你
+
+- 有极强的 Agent Engineering / Vibe Coding 能力，善于用 Agent 构建高效的 Agentic Workflow，把复杂流程做成稳定可靠的自动化系统。
+- 熟悉 Isaac Sim/Lab、MuJoCo、Unity/Unreal 等仿真或渲染工具链中的一种或多种。
+- 有仿真环境、数字资产管线或合成数据生成的实际构建经验。
+- 理解机器人模型训练的数据需求，能与模型团队高效协作。
 
 ---
 
@@ -173,6 +194,7 @@ Own the full-stack VLA research for our general-purpose Humanoid Foundation Mode
 - Research and optimize VLA architectures, exploring efficient sequence modeling methods such as Linear Attention and KDA to improve modeling and reasoning over long-horizon tasks and complex action sequences.
 - Build pipelines for cleaning, mixing, annotating, synthesizing, and quality-assessing multimodal and robot data.
 - Improve generalization across tasks, scenes, embodiments, and long-horizon tasks.
+- Research the top-level agent above the VLA — task decomposition, high-level planning, and long-horizon decision-making.
 - Deploy models on real humanoid robots and iterate continuously based on real-world results.
 
 ### What We're Looking For
@@ -223,3 +245,23 @@ Build the humanoid's "motor cerebellum": develop a SONIC-like general whole-body
 - Experience training humanoid whole-body motion policies with RL; understanding of reward design, domain randomization, and real-robot transfer.
 - Solid grasp of robot kinematics, dynamics, and state estimation, with strong C++, Python, and Linux engineering skills.
 - Hands-on debugging experience on real robots, able to independently diagnose issues across the hardware-software stack; teleoperation or teleop-data behavior learning experience is a plus.
+
+## 6. Humanoid Dream Architect (Simulation & Synthetic Data)
+
+### Mission
+
+Build dreams for humanoid robots: high-fidelity simulation environments and agentic workflows for synthetic data — so robot models keep learning and growing in their dreams.
+
+### What You'll Do
+
+- Build high-fidelity simulation environments supporting robot model training, evaluation, and data generation.
+- Design and build efficient agentic workflows for synthetic data, fully automating data generation, filtering, and assessment.
+- Build data quality assessment systems to ensure synthetic data genuinely improves model capability.
+- Work with the VLA and control teams to define data specs and interfaces, connecting the pipeline from simulation to real robots.
+
+### What We're Looking For
+
+- Exceptional agent engineering / vibe coding ability — skilled at building efficient agentic workflows, turning complex pipelines into stable, reliable automated systems with agents.
+- Familiar with one or more simulation or rendering toolchains: Isaac Sim/Lab, MuJoCo, Unity/Unreal, etc.
+- Hands-on experience building simulation environments, digital asset pipelines, or synthetic data generation.
+- Understanding of the data needs of robot model training; able to collaborate effectively with model teams.

@@ -50,6 +50,11 @@ JOBS = [
         "Humanoid Control Engineer/Researcher",
         "robot-control",
     ),
+    (
+        "人形机器人造梦师 / Humanoid Dream Architect（仿真与合成数据）",
+        "Humanoid Dream Architect (Simulation & Synthetic Data)",
+        "dream-architect",
+    ),
 ]
 JOB_SLUGS = {cn: slug for cn, _en, slug in JOBS}
 CN_HEADINGS = ("岗位使命", "你将负责", "我们希望你")
@@ -229,7 +234,7 @@ def main() -> None:
         slug = str(job["slug"])
         inject_once(ROOT / f"careers/{slug}.html", slug, render_job(job, digest))
     print(f"recruiting_source_sha256={digest}")
-    print("recruiting_pages=6")
+    print(f"recruiting_pages={1 + len(JOBS)}")
 
 
 if __name__ == "__main__":

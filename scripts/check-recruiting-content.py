@@ -118,7 +118,7 @@ def main() -> None:
         assert f'name="recruiting-source-sha256" content="{EXPECTED_HASH}"' in markup, page
     print(f"recruiting_source_sha256={EXPECTED_HASH}")
     print("recruiting_canonical_comparison=PASS")
-    print("recruiting_pages=6")
+    print(f"recruiting_pages={len(PAGES)}")
 
 
 if __name__ == "__main__":

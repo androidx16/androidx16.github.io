@@ -16,6 +16,7 @@ required=(
   careers/vla-researcher.html
   careers/ai-infra.html
   careers/robot-control.html
+  careers/dream-architect.html
   careers/job.css
   deploy/Caddyfile
   deploy/site.env.example
@@ -88,7 +89,7 @@ assert_mutation_fails(
 )
 print("recruiting_heading_negative_mutations=PASS")
 PY
-for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-researcher.html careers/ai-infra.html careers/robot-control.html; do
+for path in careers/rsi-researcher.html careers/agent-infra.html careers/vla-researcher.html careers/ai-infra.html careers/robot-control.html careers/dream-architect.html; do
   grep -Fq "href=\"${path}\"" careers.html
   grep -Fq 'hr@xvirobotics.com' "${path}"
   grep -Fq '岗位使命' "${path}"
