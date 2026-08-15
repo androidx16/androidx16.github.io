@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Render the canonical recruiting Markdown into the public JD pages.
+"""Render the canonical bilingual recruiting Markdown into the public JD pages.
 
-The generated Chinese sections intentionally preserve the source wording and
-list order. Run this script from the repository root after editing the
-canonical Markdown.
+The canonical source `content/recruiting-jobs.md` has a Chinese half followed
+by an English half (starting at `# XVI Robotics — Open Positions`), each with
+the same five jobs in the same order. Each role page renders both halves as
+`lang`-tagged canonical sections; CSS shows the one matching the page language.
+
+The generated sections intentionally preserve the source wording and list
+order. Run this script from the repository root after editing the canonical
+Markdown.
 """
 
 from __future__ import annotations
@@ -16,62 +21,105 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "content/recruiting-jobs.md"
-JOB_SLUGS = {
-    "RSI 研究员（Recursive Self-Improvement）": "rsi-researcher",
-    "全栈工程师（Agent Infra / MetaBot）": "agent-infra",
-    "VLA 全栈研究员": "vla-researcher",
-    "AI Infra 工程师（训练与推理）": "ai-infra",
-    "人形机器人运控工程师/研究员": "robot-control",
-}
+EN_H1 = "# XVI Robotics — Open Positions"
+
+# (Chinese job title, English job title, page slug); order must match the source.
+JOBS = [
+    (
+        "RSI 研究员 / RSI Researcher（Recursive Self-Improvement）",
+        "RSI Researcher (Recursive Self-Improvement)",
+        "rsi-researcher",
+    ),
+    (
+        "Agent Infra 全栈工程师 / Agent Infra Full-Stack Engineer（MetaBot）",
+        "Agent Infra Full-Stack Engineer (MetaBot)",
+        "agent-infra",
+    ),
+    (
+        "VLA 全栈研究员 / VLA Full-Stack Researcher",
+        "VLA Full-Stack Researcher",
+        "vla-researcher",
+    ),
+    (
+        "AI Infra 全栈工程师 / AI Infra Full-Stack Engineer（训练与推理 / Training & Inference）",
+        "AI Infra Full-Stack Engineer (Training & Inference)",
+        "ai-infra",
+    ),
+    (
+        "人形机器人运控工程师/研究员 / Humanoid Control Engineer/Researcher",
+        "Humanoid Control Engineer/Researcher",
+        "robot-control",
+    ),
+]
+JOB_SLUGS = {cn: slug for cn, _en, slug in JOBS}
+CN_HEADINGS = ("岗位使命", "你将负责", "我们希望你")
+EN_HEADINGS = ("Mission", "What You'll Do", "What We're Looking For")
 
 
 def source_hash() -> str:
     return hashlib.sha256(SOURCE.read_bytes()).hexdigest()
 
 
-def parse_sections(lines: list[str]) -> tuple[list[str], list[dict[str, object]], dict[str, list[str]]]:
-    intro: list[str] = []
+def parse_half(lines: list[str], titles: tuple[str, ...]) -> list[dict[str, object]]:
+    """Parse one language half into jobs with their ### sections."""
+
     jobs: list[dict[str, object]] = []
-    global_sections: dict[str, list[str]] = {}
     current_job: dict[str, object] | None = None
     current_sub: str | None = None
-    current_global: str | None = None
 
     for raw in lines:
         line = raw.rstrip("\n")
         if line.startswith("## "):
             title = line[3:]
             match = re.match(r"\d+\.\s+(.+)$", title)
-            if match and match.group(1) in JOB_SLUGS:
-                current_job = {"title": match.group(1), "sections": {}}
-                jobs.append(current_job)
-                current_sub = None
-                current_global = None
-            else:
-                current_job = None
-                current_sub = None
-                current_global = title
-                global_sections[current_global] = []
+            assert match, f"job heading without numbering: {title!r}"
+            assert match.group(1) in titles, f"unknown job title: {match.group(1)!r}"
+            current_job = {"title": match.group(1), "sections": {}}
+            jobs.append(current_job)
+            current_sub = None
             continue
         if line.startswith("### "):
             current_sub = line[4:]
-            if current_job is not None:
-                sections = current_job["sections"]
-                assert isinstance(sections, dict)
-                sections[current_sub] = []
-            current_global = None
+            assert current_job is not None, f"subsection outside a job: {line!r}"
+            sections = current_job["sections"]
+            assert isinstance(sections, dict)
+            sections[current_sub] = []
             continue
         if current_job is not None and current_sub is not None:
             sections = current_job["sections"]
             assert isinstance(sections, dict)
             sections[current_sub].append(line)
-        elif current_global is not None:
-            global_sections[current_global].append(line)
-        else:
-            intro.append(line)
 
-    assert len(jobs) == 5, f"expected five jobs, got {len(jobs)}"
-    return intro, jobs, global_sections
+    assert len(jobs) == len(titles), f"expected {len(titles)} jobs, got {len(jobs)}"
+    return jobs
+
+
+def parse_document(text: str) -> list[dict[str, object]]:
+    """Parse the bilingual source into paired CN/EN jobs.
+
+    Returns a list of dicts with slug, cn_title, en_title, cn_sections and
+    en_sections, in source order.
+    """
+
+    assert text.count(EN_H1) == 1, "expected exactly one English half marker"
+    cn_text, en_text = text.split(EN_H1, 1)
+    cn_jobs = parse_half(cn_text.splitlines(), tuple(cn for cn, _en, _s in JOBS))
+    en_jobs = parse_half(en_text.splitlines(), tuple(en for _cn, en, _s in JOBS))
+
+    paired: list[dict[str, object]] = []
+    for (cn_title, en_title, slug), cn_job, en_job in zip(JOBS, cn_jobs, en_jobs):
+        assert cn_job["title"] == cn_title
+        assert en_job["title"] == en_title
+        paired.append(
+            {
+                "slug": slug,
+                "cn_title": cn_title,
+                "en_title": en_title,
+                "cn_sections": cn_job["sections"],
+                "en_sections": en_job["sections"],
+            }
+        )
+    return paired
 
 
 def render_lines(lines: list[str]) -> str:
@@ -114,16 +162,19 @@ def normalize_markdown_inline(text: str) -> str:
     return text.replace("`", "")
 
 
-def render_job(job: dict[str, object], digest: str) -> str:
-    title = str(job["title"])
-    sections = job["sections"]
-    assert isinstance(sections, dict)
-    chunks = [f'<section class="canonical-jd" lang="zh" data-recruiting-source-sha256="{digest}">', f"<h2>{html.escape(title)}</h2>"]
-    for heading in ("岗位使命", "你将负责", "我们希望你"):
+def render_lang_section(title: str, sections: dict[str, object], headings: tuple[str, ...], lang: str, digest: str) -> str:
+    chunks = [f'<section class="canonical-jd" lang="{lang}" data-recruiting-source-sha256="{digest}">', f"<h2>{html.escape(title)}</h2>"]
+    for heading in headings:
         chunks.append(f"<h3>{html.escape(heading)}</h3>")
         chunks.append(render_lines(sections[heading]))
     chunks.append("</section>")
     return "".join(chunks)
+
+
+def render_job(job: dict[str, object], digest: str) -> str:
+    return render_lang_section(str(job["cn_title"]), job["cn_sections"], CN_HEADINGS, "zh", digest) + render_lang_section(
+        str(job["en_title"]), job["en_sections"], EN_HEADINGS, "en", digest
+    )
 
 
 def stamp_source_meta(page: Path) -> None:
@@ -172,12 +223,10 @@ def inject_once(page: Path, marker: str, replacement: str) -> None:
 
 def main() -> None:
     digest = source_hash()
-    lines = SOURCE.read_text().splitlines()
-    intro, jobs, global_sections = parse_sections(lines)
-    del intro, global_sections  # overview page no longer renders canonical sections
-    by_slug = {JOB_SLUGS[str(job["title"])] : job for job in jobs}
+    jobs = parse_document(SOURCE.read_text())
     stamp_source_meta(ROOT / "careers.html")
-    for slug, job in by_slug.items():
+    for job in jobs:
+        slug = str(job["slug"])
         inject_once(ROOT / f"careers/{slug}.html", slug, render_job(job, digest))
     print(f"recruiting_source_sha256={digest}")
     print("recruiting_pages=6")

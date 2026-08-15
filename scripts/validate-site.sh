@@ -56,7 +56,7 @@ spec = importlib.util.spec_from_file_location("check_recruiting_content", checke
 assert spec and spec.loader
 checker = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(checker)
-intro, jobs, global_sections = checker.parse_sections(checker.SOURCE.read_text().splitlines())
+jobs = checker.parse_document(checker.SOURCE.read_text())
 
 
 def assert_mutation_fails(original: Path, needle: str, replacement: str, expected, label: str) -> None:
@@ -72,14 +72,19 @@ def assert_mutation_fails(original: Path, needle: str, replacement: str, expecte
 
 
 first_job = jobs[0]
-sections = first_job["sections"]
-assert isinstance(sections, dict)
 assert_mutation_fails(
-    Path(f"careers/{checker.JOB_SLUGS[str(first_job['title'])]}.html"),
+    Path(f"careers/{first_job['slug']}.html"),
     "<h3>岗位使命</h3>",
     "<h3>岗位使命（篡改）</h3>",
-    checker.expected_job_elements(str(first_job["title"]), sections),
-    "detail h3",
+    checker.expected_job_elements(first_job),
+    "detail h3 zh",
+)
+assert_mutation_fails(
+    Path(f"careers/{first_job['slug']}.html"),
+    "<h3>Mission</h3>",
+    "<h3>Mission tampered</h3>",
+    checker.expected_job_elements(first_job),
+    "detail h3 en",
 )
 print("recruiting_heading_negative_mutations=PASS")
 PY

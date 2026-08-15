@@ -17,7 +17,7 @@ sync = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(sync)
 JOB_SLUGS = sync.JOB_SLUGS
 SOURCE = sync.SOURCE
-parse_sections = sync.parse_sections
+parse_document = sync.parse_document
 
 ROOT = SOURCE.parents[1]
 PAGES = [ROOT / "careers.html"] + [ROOT / f"careers/{slug}.html" for slug in JOB_SLUGS.values()]
@@ -56,18 +56,6 @@ class CanonicalTextParser(HTMLParser):
             self.current_data.append(data)
 
 
-def source_text(lines: list[str]) -> list[str]:
-    values: list[str] = []
-    for line in lines:
-        line = line.strip()
-        if not line or line.startswith("#") or line.startswith("### ") or line.startswith("## "):
-            continue
-        line = re.sub(r"^-\s+", "", line)
-        line = sync.normalize_markdown_inline(line)
-        values.append(re.sub(r"\s+", " ", line))
-    return values
-
-
 def page_elements(page: Path) -> list[tuple[str, str]]:
     parser = CanonicalTextParser()
     parser.feed(page.read_text())
@@ -87,12 +75,22 @@ def expected_elements(lines: list[str]) -> list[tuple[str, str]]:
     return elements
 
 
-def expected_job_elements(title: str, sections: dict[str, list[str]]) -> list[tuple[str, str]]:
+def expected_lang_elements(title: str, sections: dict[str, list[str]], headings: tuple[str, ...]) -> list[tuple[str, str]]:
     expected: list[tuple[str, str]] = [("h2", title)]
-    for heading in ("岗位使命", "你将负责", "我们希望你"):
+    for heading in headings:
         expected.append(("h3", heading))
         expected.extend(expected_elements(sections[heading]))
     return expected
+
+
+def expected_job_elements(job: dict[str, object]) -> list[tuple[str, str]]:
+    """Canonical sections render Chinese first, then English."""
+
+    return expected_lang_elements(
+        str(job["cn_title"]), job["cn_sections"], sync.CN_HEADINGS
+    ) + expected_lang_elements(
+        str(job["en_title"]), job["en_sections"], sync.EN_HEADINGS
+    )
 
 
 def assert_page_elements(page: Path, expected: list[tuple[str, str]], label: str) -> None:
@@ -101,21 +99,17 @@ def assert_page_elements(page: Path, expected: list[tuple[str, str]], label: str
 
 
 def main() -> None:
-    intro, jobs, global_sections = parse_sections(SOURCE.read_text().splitlines())
-    del intro, global_sections  # overview page no longer renders canonical sections
     overview_markup = (ROOT / "careers.html").read_text()
     assert "canonical-overview" not in overview_markup, (
         "careers.html must not render the canonical overview sections; "
         "the designed hero, mission and apply CTA carry that copy"
     )
 
-    for job in jobs:
-        slug = JOB_SLUGS[str(job["title"])]
-        sections = job["sections"]
-        assert isinstance(sections, dict)
+    for job in parse_document(SOURCE.read_text()):
+        slug = str(job["slug"])
         assert_page_elements(
             ROOT / f"careers/{slug}.html",
-            expected_job_elements(str(job["title"]), sections),
+            expected_job_elements(job),
             slug,
         )
 
